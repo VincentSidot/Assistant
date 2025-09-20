@@ -1,0 +1,35 @@
+[project]
+name = "assistant"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "accelerate>=1.10.1",
+  "bitsandbytes>=0.47.0",
+  "librosa>=0.11.0",
+  "mistral-common[audio]>=1.8.5",
+  "numpy>=2.3.3",
+  "openai-whisper>=20250625",
+  "sounddevice>=0.5.2",
+  "torch>=2.7.0",
+  "torchvision>=0.22.0",
+  "transformers>=4.56.2",
+  "webrtcvad>=2.0.10",
+]
+[tool.uv]
+# Keep setuptools below 81 until you're done migrating
+build-constraint-dependencies = ["setuptools<81"]
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cu126", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+torchvision = [
+  { index = "pytorch-cu126", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
