@@ -56,6 +56,11 @@ The assistant will start by saying "Bonjour! Comment puis-je vous aider aujourd'
 
 The system supports interruption where user speech can interrupt ongoing LLM generation or TTS playback. This is handled through the `InterruptionCoordinator` in the `core/` directory.
 
+The current implementation is broken and those not work as I intend. The plan is to modify the 
+functionality to be able to trigger interruptions callbacks instead of handling them during the
+run loop of each stage. This way, the interruption can be handled more gracefully. (To have the
+AudioPlayer stop playback, and the LLM stage to stop generation).
+
 ## Configuration
 
 Key configuration values can be found in `config/settings.py`:
