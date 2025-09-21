@@ -1,7 +1,7 @@
 """Data contracts for the voice assistant pipeline."""
 
 from dataclasses import dataclass
-from typing import Optional
+import numpy as np
 
 
 @dataclass
@@ -30,6 +30,13 @@ class LLMReply:
     text: str
     t0: float
     t1: float
+
+
+@dataclass
+class AudioSegment:
+    data: np.ndarray  # Audio data as a NumPy array
+    t0: float  # Start time in seconds
+    t1: float  # End time in seconds
 
 
 # Sentinel for shutdown

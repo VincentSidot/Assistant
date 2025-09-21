@@ -25,6 +25,6 @@ OPENAI_API_BASE_URL = "http://localhost:1234/v1"  # Using lm studio for demo pur
 # Generation flags (deterministic, short)
 VOXSTRAL_GEN_KW = dict(
     max_new_tokens=128,
-    do_sample=False,
+    do_sample=True,
     num_beams=1,
 )

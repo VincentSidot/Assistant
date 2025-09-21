@@ -1,14 +1,11 @@
 """TTS (Text-to-Speech) stage for the voice assistant pipeline."""
 
+from collections.abc import Iterator
 import queue
 
-from core.types import LLMReply, EOF
-from logger import get_logger
+from core.types import AudioSegment, LLMReply, EOF
 from stages.base import Stage
 from piper import PiperVoice
-import sounddevice as sd
-
-logger = get_logger(level="DEBUG", name="TTS")
 
 
 def fetch_onnx_model(path: str):
@@ -23,39 +20,33 @@ def fetch_onnx_model(path: str):
 
 class TTSStage(Stage):
     """
-    Stub stage — connect your TTS engine here.
-    Receives LLMReply, would play or emit audio bytes.
+    TTS stage that converts text to speech using Piper.
+    Receives LLMReply, plays audio bytes.
     """
 
     def __init__(
         self,
         in_q: queue.Queue,
-        out_q: queue.Queue = None,
+        out_q: queue.Queue,
         model_name: str = "siwis",
-        sample_rate: int = 22050,
+        interruption_coordinator=None,
     ):
-        super().__init__("TTS", in_q, out_q)
-        self.sample_rate = sample_rate
+        super().__init__(
+            "TTS",
+            in_q,
+            out_q,
+            expected_input_class=LLMReply,
+            expected_output_class=AudioSegment,
+            interruption_coordinator=interruption_coordinator,
+        )
         self.voice = PiperVoice.load(fetch_onnx_model(f"data/{model_name}"))
 
-    def run(self):
-        with sd.RawOutputStream(
-            samplerate=self.sample_rate,
-            channels=1,
-            dtype="int16",
-            blocksize=0,
-        ) as stream:
-            while not self._stop.is_set():
-                item = self.in_q.get()
-                if item is EOF:
-                    # end of pipeline
-                    break
-                if not isinstance(item, LLMReply):
-                    continue
+    def do_work(self, llm_reply: LLMReply) -> Iterator[AudioSegment]:
+        text = llm_reply.text
+        self.logger.debug(f'Speaking: "{text}"')
 
-                text = item.text
-                logger.debug(f'Speaking: "{text}"')
-
-                for rawChunk in self.voice.synthesize(text):
-                    chunk = rawChunk.audio_int16_array
-                    stream.write(chunk)
+        for rawChunk in self.voice.synthesize(text):
+            chunk = rawChunk.audio_int16_array
+            if len(chunk) == 0:
+                continue  # nothing to yield here
+            yield AudioSegment(data=chunk, t0=llm_reply.t0, t1=llm_reply.t1)

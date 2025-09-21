@@ -1,5 +1,6 @@
 """Voxtral ASR (Automatic Speech Recognition) stage for the voice assistant pipeline."""
 
+from collections.abc import Iterator
 import os
 import queue
 import tempfile
@@ -21,15 +22,25 @@ from config.settings import (
     SAMPLE_RATE,
 )
 from core.types import SpeechChunk, Transcript, EOF
-from logger import get_logger
 from stages.base import Stage
-
-logger = get_logger(level="DEBUG", name="VoxtralASR")
 
 
 class VoxtralTranscribeStage(Stage):
-    def __init__(self, in_q: queue.Queue, out_q: queue.Queue, language: str):
-        super().__init__("VoxtralASR", in_q, out_q)
+    def __init__(
+        self,
+        in_q: queue.Queue,
+        out_q: queue.Queue,
+        language: str,
+        interruption_coordinator=None,
+    ):
+        super().__init__(
+            "VoxtralASR",
+            in_q,
+            out_q,
+            expected_input_class=SpeechChunk,
+            expected_output_class=Transcript,
+            interruption_coordinator=interruption_coordinator,
+        )
         self.language = language
         # init model once here
         device = (
@@ -91,10 +102,10 @@ class VoxtralTranscribeStage(Stage):
 
             with torch.inference_mode():
                 outputs = self.model.generate(**inputs, **VOXSTRAL_GEN_KW)
-            decoded = self.processor.batch_decode(
-                outputs[:, inputs.input_ids.shape[1] :],
-                skip_special_tokens=True,
-            )
+                decoded = self.processor.batch_decode(
+                    outputs[:, inputs.input_ids.shape[1] :],
+                    skip_special_tokens=True,
+                )
             return decoded[0].strip()
         finally:
             try:
@@ -102,23 +113,10 @@ class VoxtralTranscribeStage(Stage):
             except OSError:
                 pass
 
-    def run(self):
-        while not self._stop.is_set():
-            item = self.in_q.get()
-            if item is EOF:
-                self.out_q.put(EOF)
-                break
-            if not isinstance(item, SpeechChunk):
-                continue
-            try:
-                t0 = time.time()
-                text = self._transcribe(item)
-                dt = time.time() - t0
-                if text:
-                    logger.info(f"[ASR {dt:.2f}s] {text}")
-                    self.out_q.put(Transcript(text, item.t0, item.t1))
-                else:
-                    # forward empty? up to you; here we skip
-                    pass
-            except Exception as e:
-                logger.error(f"Voxtral error '{e}'")
+    def do_work(self, item: SpeechChunk) -> Iterator[Transcript]:
+        t0 = time.time()
+        text = self._transcribe(item)
+        dt = time.time() - t0
+        if text:
+            self.logger.info(f"User said: '{text}'")
+            yield Transcript(text, item.t0, item.t1)

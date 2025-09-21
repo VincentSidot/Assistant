@@ -6,12 +6,14 @@ import time
 from core.pipeline import create_pipeline, start_pipeline, stop_pipeline
 from logger import get_logger
 
-logger = get_logger(level="DEBUG")
+logger = get_logger(name="Main Application", level="DEBUG")
+
+initial_assistant_message = "Bonjour! Comment puis-je vous aider aujourd'hui?"
 
 
 def main():
-    stages = create_pipeline()
-    start_pipeline(stages)
+    stages, _ = create_pipeline(is_interruptible=False, tts_model_name="siwis")
+    start_pipeline(stages, initial_assistant_message)
 
     try:
         while True:

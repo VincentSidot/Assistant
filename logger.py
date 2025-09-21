@@ -1,6 +1,3 @@
-# ...existing code...
-
-
 import logging
 import sys
 
@@ -28,12 +25,14 @@ class ColorFormatter(logging.Formatter):
         return message
 
 
-def get_logger(name: str = "assistant", level: int = logging.INFO) -> logging.Logger:
+def get_logger(name: str, level: int = logging.INFO) -> logging.Logger:
     logger = logging.getLogger(name)
     if not logger.handlers:
         handler = logging.StreamHandler(sys.stdout)
+        # Added %(filename)s:%(lineno)d
         formatter = ColorFormatter(
-            "[%(asctime)s] [%(levelname)s] %(name)s: %(message)s", "%Y-%m-%d %H:%M:%S"
+            "[%(asctime)s] [%(levelname)s] %(name)s: %(message)s (%(filename)s:%(lineno)d)",
+            "%Y-%m-%d %H:%M:%S",
         )
         handler.setFormatter(formatter)
         logger.addHandler(handler)
