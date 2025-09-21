@@ -6,12 +6,19 @@ import time
 
 import webrtcvad
 
-from config.settings import VAD_MODE, PAUSE_TAIL, FRAME_MS, MAX_SEG_SEC, MIN_SEC, SAMPLE_RATE
+from config.settings import (
+    VAD_MODE,
+    PAUSE_TAIL,
+    FRAME_MS,
+    MAX_SEG_SEC,
+    MIN_SEC,
+    SAMPLE_RATE,
+)
 from core.types import PCM16Frame, SpeechChunk, EOF
 from logger import get_logger
 from stages.base import Stage
 
-logger = get_logger(level="DEBUG")
+logger = get_logger(level="DEBUG", name="VAD")
 
 
 class VADStage(Stage):

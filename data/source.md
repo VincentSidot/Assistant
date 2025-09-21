@@ -1,0 +1,1 @@
+Thoses models have been downloaded from https://huggingface.co/rhasspy/piper-voices.

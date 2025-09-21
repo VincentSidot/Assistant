@@ -15,10 +15,15 @@ MIN_SEC = 0.25  # ignore tiny blips
 TARGET_LANG = "fr"
 
 # Model settings
-REPO_ID = "mistralai/Voxtral-Mini-3B-2507"
+VOICE_ASSISTANT_MODEL_ID = "mistralai/Voxtral-Mini-3B-2507"
+LLM_MODEL_ID = "mistralai/magistral-small-2509"
+
+# OpenAI settings
+OPENAI_API_KEY = "my_super_secret_key"  # set to your key to use OpenAI models
+OPENAI_API_BASE_URL = "http://localhost:1234/v1"  # Using lm studio for demo purposes
 
 # Generation flags (deterministic, short)
-GEN_KW = dict(
+VOXSTRAL_GEN_KW = dict(
     max_new_tokens=128,
     do_sample=False,
     num_beams=1,

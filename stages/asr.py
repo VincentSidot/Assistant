@@ -14,12 +14,17 @@ from transformers import (
     BitsAndBytesConfig,
 )
 
-from config.settings import REPO_ID, TARGET_LANG, GEN_KW, SAMPLE_RATE
+from config.settings import (
+    VOICE_ASSISTANT_MODEL_ID,
+    TARGET_LANG,
+    VOXSTRAL_GEN_KW,
+    SAMPLE_RATE,
+)
 from core.types import SpeechChunk, Transcript, EOF
 from logger import get_logger
 from stages.base import Stage
 
-logger = get_logger(level="DEBUG")
+logger = get_logger(level="DEBUG", name="VoxtralASR")
 
 
 class VoxtralTranscribeStage(Stage):
@@ -44,7 +49,7 @@ class VoxtralTranscribeStage(Stage):
         )
         self.device = device
 
-        self.processor = AutoProcessor.from_pretrained(REPO_ID)
+        self.processor = AutoProcessor.from_pretrained(VOICE_ASSISTANT_MODEL_ID)
         if device == "cuda":
             bnb_config = BitsAndBytesConfig(
                 load_in_4bit=True,
@@ -53,14 +58,14 @@ class VoxtralTranscribeStage(Stage):
                 bnb_4bit_quant_type="nf4",
             )
             self.model = VoxtralForConditionalGeneration.from_pretrained(
-                REPO_ID,
+                VOICE_ASSISTANT_MODEL_ID,
                 quantization_config=bnb_config,
                 device_map="auto",
                 low_cpu_mem_usage=True,
             )
         else:
             self.model = VoxtralForConditionalGeneration.from_pretrained(
-                REPO_ID,
+                VOICE_ASSISTANT_MODEL_ID,
                 dtype=self.dtype,
                 device_map="auto",
                 low_cpu_mem_usage=True,
@@ -81,11 +86,11 @@ class VoxtralTranscribeStage(Stage):
             inputs = self.processor.apply_transcription_request(
                 language=TARGET_LANG,
                 audio=path,
-                model_id=REPO_ID,
+                model_id=VOICE_ASSISTANT_MODEL_ID,
             ).to(self.device, dtype=self.dtype)
 
             with torch.inference_mode():
-                outputs = self.model.generate(**inputs, **GEN_KW)
+                outputs = self.model.generate(**inputs, **VOXSTRAL_GEN_KW)
             decoded = self.processor.batch_decode(
                 outputs[:, inputs.input_ids.shape[1] :],
                 skip_special_tokens=True,

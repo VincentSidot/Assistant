@@ -11,7 +11,7 @@ from core.types import PCM16Frame
 from logger import get_logger
 from stages.base import Stage
 
-logger = get_logger(level="DEBUG")
+logger = get_logger(level="DEBUG", name="AudioCapture")
 
 
 class AudioCaptureStage(Stage):

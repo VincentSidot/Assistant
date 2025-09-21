@@ -90,7 +90,7 @@ Key configuration values in `main.py`:
 - SAMPLE_RATE = 16000 (audio sample rate)
 - FRAME_MS = 30 (VAD frame size)
 - TARGET_LANG = "fr" (target language for transcription)
-- REPO_ID = "mistralai/Voxtral-Mini-3B-2507" (ASR model)
+- VOICE_ASSISTANT_MODEL_ID = "mistralai/Voxtral-Mini-3B-2507" (ASR model)
 - MAX_SEG_SEC = 10 (maximum segment length)
 - PAUSE_TAIL = 0.35 (trailing audio after VAD silence)
 - MIN_SEC = 0.25 (minimum segment length to process)

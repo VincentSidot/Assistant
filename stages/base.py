@@ -8,7 +8,7 @@ from typing import Optional
 from core.types import EOF
 from logger import get_logger
 
-logger = get_logger(level="DEBUG")
+logger = get_logger(level="DEBUG", name="StageBase")
 
 
 class Stage:
